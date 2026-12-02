@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>경복궁 문화유산 탐방 앱</title>
+
+    <!-- jQuery Mobile CSS -->
+    <link rel="stylesheet"
+          href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+
+    <!-- jQuery 1.11.1 -->
+    <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+
+    <!-- jQuery Mobile 1.4.5 -->
+    <script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+    <style>
+        body {
+            font-family: sans-serif;
+        }
+
+        /* 상단 제목 */
+        .main-header {
+            background: #193e3e !important;
+            color: white !important;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+        }
+
+        /* 홈 화면 소개 영역 */
+        .hero {
+            background: linear-gradient(#a9d9e8, #6caaa0);
+            height: 180px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 15px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        .hero h3 {
+            margin: 0;
+            text-shadow: 1px 1px 3px #444;
+        }
+
+        .hero p {
+            margin: 5px 0 0;
+            font-size: 12px;
+        }
+
+        .intro-text {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .main-menu {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .main-menu a {
+            color: #315c50 !important;
+            font-weight: bold !important;
+        }
+
+        .step-box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            color: #666;
+        }
+
+        .step-label {
+            display: inline-block;
+            background: #dcece5;
+            color: #315c50;
+            border-radius: 15px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .main-footer {
+            background: #e7eadf !important;
+            color: #456052 !important;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ========================= -->
+<!-- HOME 페이지 -->
+<!-- ========================= -->
+
+<div data-role="page" id="home">
+
+    <div data-role="header" class="main-header">
+        경복궁 문화유산 탐방 앱
+    </div>
+
+    <div role="main" class="ui-content">
+
+        <!-- 메인 이미지 영역 -->
+        <div class="hero">
+            <div>
+                <h3>서울의 궁궐, 모바일로 탐방하기</h3>
+                <p>이미지·영상·오디오를 다루는 jQuery Mobile 실습</p>
+            </div>
+        </div>
+
+        <p class="intro-text">
+            목록에서 탐방할 콘텐츠를 선택하세요.
+            모든 자료는 교육용으로 제작된 예시 이미지입니다.
+        </p>
+
+        <!-- 메뉴 -->
+        <ul data-role="listview"
+            data-inset="true"
+            class="main-menu">
+
+            <li>
+                <a href="#intro" data-transition="slide">
+                    궁궐 소개
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- 단계 안내 -->
+        <div class="step-box">
+            <span class="step-label">STEP 01</span>
+
+            <p>
+                홈 화면 · 궁궐 설명 · 접이식 정보를
+                직접 구현합니다.
+            </p>
+        </div>
+
+    </div>
+
+    <div data-role="footer"
+         data-position="fixed"
+         class="main-footer">
+
+        <h4>경복궁 문화유산 탐방 · jQuery Mobile 3단계 실습</h4>
+
+    </div>
+
+</div>
+
+
+<!-- ========================= -->
+<!-- INTRO 페이지 -->
+<!-- ========================= -->
+
+<div data-role="page" id="intro">
+
+    <div data-role="header" class="main-header">
+
+        <a href="#home"
+           data-icon="back"
+           data-transition="slide"
+           data-direction="reverse">
+            홈
+        </a>
+
+        <h1>궁궐 소개</h1>
+
+    </div>
+
+    <div role="main" class="ui-content">
+
+        <h3>경복궁 알아보기</h3>
+
+        <p class="intro-text">
+            경복궁은 조선 왕조의 법궁으로,
+            조선의 역사와 전통 건축문화를
+            살펴볼 수 있는 대표적인 문화유산입니다.
+        </p>
+
+        <!-- 접이식 콘텐츠 -->
+        <div data-role="collapsible-set"
+             data-theme="a"
+             data-content-theme="a">
+
+            <!-- 역사 -->
+            <div data-role="collapsible" data-collapsed="false">
+
+                <h3>1. 경복궁의 역사</h3>
+
+                <p>
+                    경복궁은 1395년 조선 태조 때 창건되었습니다.
+                    조선 왕조의 중심 궁궐로서 왕의 생활 공간이자
+                    국가의 주요 행사가 이루어지는 장소였습니다.
+                </p>
+
+            </div>
+
+            <!-- 건축물 -->
+            <div data-role="collapsible">
+
+                <h3>2. 주요 건축물</h3>
+
+                <p>
+                    <strong>근정전</strong><br>
+                    왕의 즉위식과 국가의 주요 행사를 진행하던
+                    경복궁의 중심 건물입니다.
+                </p>
+
+                <p>
+                    <strong>경회루</strong><br>
+                    연회를 열거나 외국 사신을 접대하던
+                    아름다운 누각입니다.
+                </p>
+
+                <p>
+                    <strong>향원정</strong><br>
+                    연못 위에 세워진 정자로
+                    경복궁의 대표적인 아름다운 건축물입니다.
+                </p>
+
+            </div>
+
+            <!-- 관람 예절 -->
+            <div data-role="collapsible">
+
+                <h3>3. 관람 예절</h3>
+
+                <p>
+                    1. 문화유산과 건축물을 훼손하지 않습니다.
+                </p>
+
+                <p>
+                    2. 쓰레기는 지정된 장소에 버립니다.
+                </p>
+
+                <p>
+                    3. 다른 관람객에게 방해가 되지 않도록
+                    조용히 관람합니다.
+                </p>
+
+                <p>
+                    4. 출입이 제한된 구역에는 들어가지 않습니다.
+                </p>
+
+            </div>
+
+             <!-- 홈으로 돌아가기 버튼 -->
+            <a href="#home"
+           data-role="button"
+           data-icon="home"
+           data-theme="b"
+           data-transition="slide"
+           data-direction="reverse">
+            홈으로 돌아가기
+            </a>
+
+        </div>
+
+    </div>
+
+    <div data-role="footer"
+         data-position="fixed"
+         class="main-footer">
+
+        <h4>경복궁 문화유산 탐방</h4>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 도서관리 앱 - 4단계</title>
+  <style>
+    /* ===== 기본 설정 ===== */
+    * { box-sizing: border-box; }   /* padding을 포함해서 너비를 계산 */
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f3f5f9;
+      color: #222;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { margin: 0 0 20px; font-size: 26px; color: #2c3e66; }
+
+    /* ===== 통계 카드 3개 (가로로 3등분) ===== */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat-card {
+      background: #fff; border-radius: 10px; padding: 16px;
+      text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      border-top: 4px solid #4a6cf7;
+    }
+    .stat-card.available { border-top-color: #2e9e5b; }
+    .stat-card.borrowed  { border-top-color: #e08a1e; }
+    .stat-label { font-size: 14px; color: #666; }
+    .stat-value { margin-top: 6px; font-size: 30px; font-weight: bold; }
+
+    /* ===== 본문: 왼쪽(등록) + 오른쪽(목록) ===== */
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+    .panel { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+    .panel h2 { margin: 0 0 14px; font-size: 18px; color: #2c3e66; }
+
+    /* ===== 폼 ===== */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 4px; font-size: 14px; font-weight: bold; }
+    .required { color: #d93025; }   /* 필수 표시(*) 색상 */
+    input[type="text"], input[type="search"], select {
+      width: 100%; padding: 9px 10px; font-size: 14px;
+      border: 1px solid #c8cdd8; border-radius: 6px; background: #fff;
+    }
+    /* 비활성화된 입력 요소는 회색으로 표시 */
+    input:disabled, select:disabled { background: #eceef3; color: #888; cursor: not-allowed; }
+    button { padding: 10px 14px; font-size: 15px; border: none; border-radius: 6px; background: #4a6cf7; color: #fff; cursor: pointer; }
+    button:disabled { background: #aab4d6; cursor: not-allowed; }
+    #saveButton { width: 100%; margin-top: 4px; }
+
+    /* ===== 3단계에서 추가한 스타일: 등록 결과 메시지 ===== */
+    .form-message { min-height: 20px; margin: 0 0 8px; font-size: 13px; font-weight: bold; }
+    .form-message.error   { color: #d93025; }   /* 오류: 빨강 */
+    .form-message.success { color: #1f7a45; }   /* 성공: 초록 */
+
+    /* ===== 검색 영역 ===== */
+    .toolbar { display: flex; gap: 10px; margin-bottom: 12px; }
+    .toolbar input { flex: 1; }
+    .toolbar select { width: 140px; }
+    .display-info { margin-bottom: 8px; font-size: 14px; color: #555; }
+
+    /* ===== 표 (좁은 화면에서는 가로 스크롤) ===== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 620px; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e3e6ee; text-align: left; font-size: 14px; }
+    th { background: #eef1fa; color: #2c3e66; }
+    .empty-row td { text-align: center; color: #888; padding: 28px 8px; }
+
+    /* ===== 2단계에서 추가한 스타일: 도서 행 표시용 ===== */
+    .book-title { font-weight: bold; }                       /* 도서명 */
+    .book-publisher { margin-top: 2px; font-size: 12px; color: #777; }   /* 도서명 아래 출판사 */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .badge.available { background: #e3f5ea; color: #1f7a45; }   /* 대출 가능: 초록 */
+    .badge.borrowed  { background: #fdf0dc; color: #a8620f; }   /* 대출 중: 주황 */
+
+    /* ===== 반응형: 폭 800px 이하이면 세로 배치 ===== */
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }   /* 1열 → 등록 영역 위, 목록 영역 아래 */
+    }
+    @media (max-width: 480px) {
+      .stat-value { font-size: 24px; }
+      .toolbar { flex-direction: column; }
+      .toolbar select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 상단 제목 -->
+    <h1>📚 나의 도서관리 앱</h1>
+
+    <!-- 통계 카드 3개 (스크립트가 실행되면 renderBooks()가 숫자를 갱신) -->
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">전체 도서</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card available">
+        <div class="stat-label">대출 가능</div>
+        <div class="stat-value" id="availableCount">0</div>
+      </div>
+      <div class="stat-card borrowed">
+        <div class="stat-label">대출 중</div>
+        <div class="stat-value" id="borrowedCount">0</div>
+      </div>
+    </section>
+
+    <div class="layout">
+
+      <!-- 왼쪽: 도서 등록 영역 -->
+      <section class="panel">
+        <h2>도서 등록</h2>
+        <form id="bookForm">
+          <div class="form-group">
+            <label for="titleInput">도서명 <span class="required">*</span></label>
+            <input type="text" id="titleInput" placeholder="도서명을 입력하세요">
+          </div>
+          <div class="form-group">
+            <label for="authorInput">저자 <span class="required">*</span></label>
+            <input type="text" id="authorInput" placeholder="저자를 입력하세요">
+          </div>
+          <div class="form-group">
+            <label for="isbnInput">ISBN (선택)</label>
+            <input type="text" id="isbnInput" placeholder="ISBN을 입력하세요">
+          </div>
+          <div class="form-group">
+            <label for="publisherInput">출판사 (선택)</label>
+            <input type="text" id="publisherInput" placeholder="출판사를 입력하세요">
+          </div>
+          <!-- 오류·성공 메시지가 표시되는 자리 -->
+          <p class="form-message" id="formMessage" role="alert"></p>
+          <button type="submit" id="saveButton">도서 등록</button>
+        </form>
+      </section>
+
+      <!-- 오른쪽: 검색 + 도서 목록 영역 -->
+      <section class="panel">
+        <h2>도서 목록</h2>
+
+        <!-- 검색창은 4단계에서 활성화, 상태 선택 상자는 아직 비활성화 유지 -->
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="도서명, 저자, ISBN 검색">
+          <select id="statusFilter" disabled>
+            <option value="all">전체 상태</option>
+            <option value="available">대출 가능</option>
+            <option value="borrowed">대출 중</option>
+          </select>
+        </div>
+
+        <div class="display-info">표시 중인 도서: <strong id="displayCount">0</strong>권</div>
+
+        <!-- 6열 표 -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>도서명·출판사</th>
+                <th>저자</th>
+                <th>ISBN</th>
+                <th>상태</th>
+                <th>대출자</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <!-- renderBooks()가 이 tbody(#bookRows)에 도서 행을 추가합니다 -->
+            <tbody id="bookRows">
+              <tr class="empty-row">
+                <td colspan="6">등록된 도서가 없습니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- jQuery 3.7.1 불러오기 -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    // 문서(HTML)가 모두 준비되면 실행되는 영역
+    $(function () {
+
+      // ===== 1. 예제 도서 데이터 (2단계 그대로) =====
+      var sampleBooks = [
+        { id: 1, title: "처음 배우는 자바스크립트", author: "김자바", isbn: "978-89-0000-001-1", publisher: "코딩출판", status: "available", borrower: "", borrowedAt: "" },
+        { id: 2, title: "웹 개발 입문", author: "이웹개", isbn: "978-89-0000-002-8", publisher: "웹북스", status: "available", borrower: "", borrowedAt: "" },
+        { id: 3, title: "쉽게 배우는 HTML과 CSS", author: "박마크", isbn: "978-89-0000-003-5", publisher: "디자인하우스", status: "available", borrower: "", borrowedAt: "" },
+        { id: 4, title: "jQuery로 만드는 웹 UI", author: "최제이", isbn: "978-89-0000-004-2", publisher: "코딩출판", status: "available", borrower: "", borrowedAt: "" },
+        { id: 5, title: "인공지능과 웹 서비스", author: "정에이", isbn: "978-89-0000-005-9", publisher: "미래테크", status: "available", borrower: "", borrowedAt: "" }
+      ];
+
+      // 실제로 화면에 보여 주고 수정하는 도서 배열 (3단계 그대로)
+      var books = sampleBooks.slice();
+
+      // ===== 2. [4단계] 검색 결과를 만드는 함수 =====
+      // 검색어와 일치하는 도서만 골라 새 배열로 돌려줍니다. 원래 books 배열은 바꾸지 않습니다.
+      function selectedBooks() {
+        // 검색어: 앞뒤 공백을 지우고 소문자로 바꿉니다. (대소문자 구분 없이 검색하기 위해)
+        var keyword = $("#searchInput").val().trim().toLowerCase();
+
+        // 검색어가 비어 있으면 전체 도서를 그대로 돌려줍니다.
+        if (keyword === "") {
+          return books;
+        }
+
+        // filter(): 조건이 true인 도서만 모아서 새 배열을 만듭니다.
+        return books.filter(function (book) {
+          // 도서명·저자·ISBN을 소문자로 바꾼 뒤, 검색어가 "포함(includes)"되어 있는지 확인합니다.
+          // 하나라도 포함하면(||) 검색 결과에 들어갑니다.
+          return book.title.toLowerCase().includes(keyword) ||
+                 book.author.toLowerCase().includes(keyword) ||
+                 book.isbn.toLowerCase().includes(keyword);
+        });
+      }
+
+      // ===== 3. 도서 목록을 화면에 그리는 함수 (4단계에서 검색 결과 기준으로 변경) =====
+      function renderBooks() {
+        var $tbody = $("#bookRows");   // 표 본문
+        $tbody.empty();                // 기존 행을 모두 지우고 새로 그립니다.
+
+        // [통계] 검색과 상관없이 원래 books 배열 전체를 기준으로 셉니다.
+        var availableCount = 0;        // 대출 가능 권수
+        var borrowedCount = 0;         // 대출 중 권수
+        $.each(books, function (index, book) {
+          if (book.status === "borrowed") {
+            borrowedCount++;
+          } else {
+            availableCount++;
+          }
+        });
+
+        // [표] 표에는 검색 결과(visibleBooks)만 그립니다.
+        var visibleBooks = selectedBooks();
+
+        // $.each(배열, 함수): 배열의 요소를 하나씩 꺼내 함수를 실행합니다.
+        $.each(visibleBooks, function (index, book) {
+
+          // 상태에 따라 화면에 보여 줄 글자와 CSS 클래스를 정합니다.
+          var statusText = (book.status === "borrowed") ? "대출 중" : "대출 가능";
+          var statusClass = (book.status === "borrowed") ? "borrowed" : "available";
+
+          // 1열: 도서명(굵게) + 출판사(작게)
+          // 사용자가 입력한 문자열은 반드시 .text()로 넣습니다. (.html()은 코드가 실행될 수 있어 위험)
+          var $titleCell = $("<td>");
+          $("<div>").addClass("book-title").text(book.title).appendTo($titleCell);
+          $("<div>").addClass("book-publisher").text(book.publisher || "-").appendTo($titleCell);
+
+          // 4열: 상태 배지
+          var $statusCell = $("<td>");
+          $("<span>").addClass("badge " + statusClass).text(statusText).appendTo($statusCell);
+
+          // 행(tr)을 만들고 칸(td)을 순서대로 붙입니다.
+          var $row = $("<tr>").attr("data-id", book.id);
+          $row.append($titleCell);                                     // 1열 도서명·출판사
+          $row.append($("<td>").text(book.author));                    // 2열 저자
+          $row.append($("<td>").text(book.isbn || "-"));               // 3열 ISBN (비어 있으면 -)
+          $row.append($statusCell);                                    // 4열 상태
+          $row.append($("<td>").text(book.borrower || "-"));           // 5열 대출자 (비어 있으면 -)
+          $row.append($("<td>").text("-"));                            // 6열 관리 (버튼은 이후 단계에서 추가)
+
+          $tbody.append($row);
+        });
+
+        // 보여 줄 도서가 하나도 없으면 안내 문구 행을 보여 줍니다.
+        if (visibleBooks.length === 0) {
+          // 도서 자체가 없는 경우와 검색 결과만 없는 경우를 구분합니다.
+          var emptyText = (books.length === 0) ? "등록된 도서가 없습니다." : "검색 결과가 없습니다.";
+          $tbody.append(
+            $("<tr>").addClass("empty-row").append(
+              $("<td>").attr("colspan", 6).text(emptyText)
+            )
+          );
+        }
+
+        // 통계: 전체(books) 기준 / 표시 권수: 검색 결과 기준
+        $("#totalCount").text(books.length);
+        $("#availableCount").text(availableCount);
+        $("#borrowedCount").text(borrowedCount);
+        $("#displayCount").text(visibleBooks.length);
+      }
+
+      // ===== 4. 도서 등록에 필요한 도우미 함수 (3단계 그대로) =====
+
+      // 새 도서의 id를 만듭니다: 기존 도서 중 가장 큰 id + 1
+      function nextId() {
+        var maxId = 0;                         // 도서가 없으면 0 → 첫 id는 1
+        $.each(books, function (index, book) {
+          if (book.id > maxId) {
+            maxId = book.id;                   // 더 큰 id를 만나면 갱신
+          }
+        });
+        return maxId + 1;
+      }
+
+      // ISBN에서 하이픈(-)과 공백을 모두 제거합니다. (중복 비교할 때만 사용)
+      function normalizeIsbn(isbn) {
+        return isbn.replace(/[-\s]/g, "");
+      }
+
+      // 폼 아래에 메시지를 표시합니다. type은 "error" 또는 "success"
+      function showMessage(text, type) {
+        $("#formMessage")
+          .removeClass("error success")   // 이전 색상 클래스 제거
+          .addClass(type)                 // 새 색상 클래스 추가
+          .text(text);                    // 메시지는 .text()로 출력
+      }
+
+      // ===== 5. 도서 등록 (submit 이벤트, 3단계 그대로) =====
+      $("#bookForm").on("submit", function (event) {
+        event.preventDefault();   // 페이지가 새로고침되는 기본 동작을 막습니다.
+
+        // 입력값을 읽고 앞뒤 공백을 제거합니다.
+        var title = $("#titleInput").val().trim();
+        var author = $("#authorInput").val().trim();
+        var isbn = $("#isbnInput").val().trim();
+        var publisher = $("#publisherInput").val().trim();
+
+        // 필수값 검사: 공백만 입력하면 trim() 결과가 빈 문자열("")이 됩니다.
+        if (title === "") {
+          showMessage("도서명을 입력하세요. (공백만 입력할 수 없습니다.)", "error");
+          $("#titleInput").val("").trigger("focus");
+          return;
+        }
+        if (author === "") {
+          showMessage("저자를 입력하세요. (공백만 입력할 수 없습니다.)", "error");
+          $("#authorInput").val("").trigger("focus");
+          return;
+        }
+
+        // ISBN 중복 검사: ISBN은 선택 항목이므로 입력했을 때만 검사합니다.
+        var newIsbn = normalizeIsbn(isbn);
+        if (newIsbn !== "") {
+          var isDuplicate = books.some(function (book) {
+            return normalizeIsbn(book.isbn) === newIsbn;   // 하이픈·공백을 뺀 값끼리 비교
+          });
+          if (isDuplicate) {
+            showMessage("이미 등록된 ISBN입니다.", "error");
+            $("#isbnInput").trigger("focus");
+            return;
+          }
+        }
+
+        // 검사를 모두 통과했으므로 새 도서 객체를 배열에 추가합니다.
+        books.push({
+          id: nextId(),
+          title: title,
+          author: author,
+          isbn: isbn,
+          publisher: publisher,
+          status: "available",   // 새 도서는 항상 대출 가능
+          borrower: "",
+          borrowedAt: ""
+        });
+
+        this.reset();                         // 폼의 입력창을 모두 비웁니다.
+        renderBooks();                        // 목록과 통계를 다시 그립니다. (검색어가 있으면 검색 결과 기준)
+        showMessage("도서가 등록되었습니다.", "success");
+        $("#titleInput").trigger("focus");    // 다음 도서를 바로 입력할 수 있게 커서를 이동
+      });
+
+      // ===== 6. [4단계] 검색 이벤트 =====
+      // input 이벤트: 검색창의 내용이 바뀔 때마다(글자 입력, 삭제, 붙여넣기) 실행됩니다.
+      // 그래서 검색 버튼 없이 입력하는 즉시 목록이 걸러집니다.
+      $("#searchInput").on("input", function () {
+        renderBooks();   // 목록과 표시 권수를 다시 그립니다.
+      });
+
+      // 페이지가 열리면 바로 목록을 그립니다.
+      renderBooks();
+
+      // 상태 필터·수정·삭제·대출·localStorage 저장 기능은 이후 단계에서 추가합니다.
+    });
+  </script>
+</body>
+</html>
