@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slow Hours - 나른한 밤을 위한 추천 보드</title>
+    <style>
+        * {
+            margin: 0; padding: 0;
+            font-family: 'Pretendard', '맑은 고딕', 'Malgun Gothic', Gothic, sans-serif;
+        }
+
+        a { text-decoration: none; }
+
+        li { list-style: none; }
+
+        .pull-left { float: left; }
+        .pull-right { float: right; }
+
+        body {
+            width: 960px; margin: 0 auto;
+            background: #0E0D14;
+            color: #E9E6EF;
+        }
+
+        #page-wrapper {
+            background: #16151F;
+            margin: 40px 0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        #main-header {
+            padding: 56px 40px 48px 40px;
+            background: linear-gradient(135deg, #2A1B4D, #5B3A76 55%, #B9788A);
+        }
+
+        .master-title {
+            font-size: 38px; font-weight: 300;
+            letter-spacing: 4px;
+            color: white;
+        }
+        .master-description {
+            font-size: 14px; font-weight: 400;
+            letter-spacing: 1px;
+            color: #E8D9EE;
+            margin-top: 8px;
+        }
+
+        #main-navigation {
+            background: #1D1B29;
+            border-bottom: 1px solid #2C2A3B;
+            padding: 0 20px;
+            height: 46px;
+        }
+
+        .outer-menu-item {
+            float: left;
+            position: relative;
+        }
+        .outer-menu-item:hover { background: #2A2740; }
+
+        .menu-title {
+            display: block;
+            height: 46px; line-height: 46px;
+            text-align: center;
+            padding: 0 18px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: #CFC9DD;
+        }
+        .outer-menu-item:hover .menu-title { color: white; }
+
+        .inner-menu {
+            display: none;
+            position: absolute;
+            top: 46px; left: 0;
+            width: 200px;
+            background: #221F33;
+            border: 1px solid #35314A;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            text-align: left;
+        }
+        .inner-menu-item > a {
+            display: block;
+            padding: 10px 18px;
+            font-size: 14px;
+            color: #D8D2E6;
+        }
+        .inner-menu-item > a:hover {
+            background: #3A3558;
+            color: white;
+        }
+
+        .search-bar {
+            height: 26px;
+            padding: 10px 0;
+        }
+
+        .input-search {
+            display: block;
+            float: left;
+            background-color: #121019;
+            border: 1px solid #35314A;
+            border-radius: 15px 0 0 15px;
+            width: 130px; height: 26px;
+            padding: 0 0 0 12px;
+            font-size: 12px;
+            color: #E9E6EF;
+        }
+        .input-search:focus {
+            background-color: #1A1726;
+            border-color: #C88A8A;
+            outline: 0;
+        }
+        .input-search-submit {
+            display: block;
+            float: left;
+            width: 54px; height: 28px;
+            border-radius: 0 15px 15px 0;
+            border: 1px solid #C88A8A;
+            background: #C88A8A;
+            color: #1A1220;
+            font-size: 12px;
+            margin-left: -1px;
+            
+        }
+        .input-search-submit:hover { background: #E3A9B5; }
+
+        #content { overflow: hidden; padding: 28px 28px 20px 28px; }
+
+        #main-section {
+            float: left;
+            width: 630px;
+        }
+        #main-aside {
+            float: right;
+            width: 240px;
+        }
+
+        .part-title {
+            font-size: 20px; font-weight: 400;
+            letter-spacing: 1px;
+            color: white;
+            border-left: 3px solid #C88A8A;
+            padding-left: 12px;
+            margin: 28px 0 14px 0;
+        }
+        .part-title:first-child { margin-top: 0; }
+
+        .intro {
+            background: #1D1B29;
+            border: 1px solid #2C2A3B;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #CFC9DD;
+        }
+
+        .toolbar {
+            padding: 10px 14px;
+            background: #1D1B29;
+            border: 1px solid #2C2A3B;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #CFC9DD;
+        }
+        .toolbar select {
+            padding: 4px 8px; margin: 0 14px 0 6px;
+            background: #121019; color: #E9E6EF;
+            border: 1px solid #35314A; border-radius: 4px;
+        }
+        .toolbar input { margin: 0 4px 0 0; }
+
+        #status-line { padding: 12px 2px; font-size: 13px; color: #8F8AA3; }
+
+        .song-card {
+            background: #1D1B29;
+            border: 1px solid #2C2A3B;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin: 0 0 12px 0;
+        }
+        .song-card.is-fav { background: #241D2D; border-color: #C88A8A; }
+        .song-card:hover { border-color: #5B4A78; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); }
+        .song-card.is-fav:hover { border-color: #C88A8A; }
+        .song-genre {
+            display: inline-block;
+            border: 1px solid #5B4A78;
+            color: #C9B6E4;
+            font-size: 11px;
+            letter-spacing: 1px;
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+        .song-title { font-size: 21px; font-weight: 500; color: white; margin: 10px 0 2px 0; }
+        .song-artist { font-size: 13px; color: #A39DB5; }
+        .song-reason { font-size: 14px; line-height: 1.7; color: #CFC9DD; padding: 10px 0 12px 0; }
+        .fav-btn {
+            padding: 5px 16px;
+            border: 1px solid #C88A8A;
+            background: transparent;
+            color: #E3A9B5;
+            font-size: 13px;
+            border-radius: 16px;
+        }
+        .fav-btn:hover { background: #3A2A3A; }
+        .fav-btn.on { background: #C88A8A; color: #1A1220; }
+
+        #write-form { font-size: 14px; }
+        #write-form label { display: block; margin: 14px 0 5px 0; font-size: 13px; color: #CFC9DD; letter-spacing: 1px; }
+        #write-form input,
+        #write-form select,
+        #write-form textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 12px;
+            background: #121019;
+            color: #E9E6EF;
+            border: 1px solid #35314A;
+            border-radius: 6px;
+        }
+        #write-form textarea { height: 90px; }
+        #write-form .field-focus { background-color: #1A1726; border-color: #C88A8A; outline: 0; }
+        #write-form .field-error { border-color: #FF7A8A; }
+        .char-count { font-size: 12px; color: #8F8AA3; text-align: right; margin-top: 4px; }
+        .msg { min-height: 20px; margin: 10px 0; font-size: 14px; }
+        .msg.error { color: #FF8A9A; }
+        .msg.ok { color: #8FD6B0; }
+        #write-form .submit-btn {
+            width: auto;
+            padding: 10px 28px;
+            background: #C88A8A;
+            color: #1A1220;
+            border: 0;
+            border-radius: 6px;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+        #write-form .submit-btn:hover { background: #E3A9B5; }
+
+        .aside-list {
+            background: #1A1825;
+            border: 1px solid #2C2A3B;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
+        .aside-list > h3 {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #C88A8A;
+            margin-bottom: 8px;
+        }
+        .aside-list li {
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 3px 0;
+            color: #A39DB5;
+        }
+        .aside-list strong { color: white; }
+
+        #main-footer {
+            padding: 24px 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-align: center;
+            border-top: 1px solid #2C2A3B;
+        }
+        #main-footer a { color: #8F8AA3; }
+        #main-footer a:hover { color: #E3A9B5; }
+
+        @media screen and (max-width: 979px) {
+            body { width: auto; }
+            #main-navigation { height: auto; position: relative; }
+            .pull-left { float: none; }
+            .pull-right { float: none; }
+            .outer-menu-item { float: none; display: inline-block; position: static; }
+            .inner-menu { top: 100%; left: 0; right: 0; width: auto; }
+            .search-bar { padding: 10px 0; }
+            #main-section { width: 66%; }
+            #main-aside { width: 30%; }
+        }
+
+        @media screen and (max-width: 767px) {
+            #page-wrapper { margin: 0; border-radius: 0; }
+            #main-header { padding: 32px 20px; }
+            .master-title { font-size: 30px; }
+            #content { padding: 20px 16px; }
+            #main-section { width: auto; float: none; }
+            #main-aside { width: auto; float: none; margin-top: 20px; }
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+    <script>
+        /*
+         * [직접 확인하는 방법] (인터넷에 연결된 상태에서 브라우저로 열기)
+         * 1. 검색(input): 위쪽 검색창에 "Ivy"를 한 글자씩 입력 -> 입력할 때마다 목록이 바로 줄어들고,
+         *    "현재 N곡을 보고 있어요"가 바뀜. Esc를 누르거나 글자를 지우면 전체 목록으로 돌아옴.
+         * 2. 장르 분류(change): 본문 위 장르 선택 상자에서 "R&B"를 고르기 -> R&B 곡만 남음.
+         *    "찜한 곡만" 체크 상자도 켜고 끄면 목록이 바뀜.
+         * 3. 찜(click): 곡 카드의 "♡ 찜하기" 클릭 -> 버튼이 "♥ 찜 취소"로 바뀌고 카드가 분홍색 테두리가 되며,
+         *    오른쪽 "현황"의 찜한 곡 숫자와 "내가 찜한 곡" 목록이 늘어남. 같은 버튼을 다시 누르면 원래대로 돌아옴.
+         * 4. 글 등록(submit): 빈 칸으로 "추천 곡 등록"을 누르면 빨간 오류 문구가 나오고,
+         *    올바르게 입력하면 목록 맨 아래에 새 카드가 생기고 "전체 곡" 숫자가 늘어남.
+         * 5. 드롭다운(hover): 위쪽 메뉴(장르, 보기, 추천하기)에 마우스를 올리면 하위 메뉴가 열림.
+         */
+        $(document).ready(function () {
+            var songs = [
+                { id: 1, title: 'Pink + White', artist: 'Frank Ocean', genre: 'R&B', reason: '잔잔한 코드 위로 목소리가 둥둥 떠다니는 곡이에요. 멜로디만 따라가도 마음이 느긋해져요.', fav: false },
+                { id: 2, title: 'Best Part', artist: 'Daniel Caesar', genre: '네오소울', reason: '두 목소리가 번갈아 부르는 멜로디가 중심이라 가사를 몰라도 분위기가 전해져요.', fav: false },
+                { id: 3, title: 'Streetcar', artist: 'Daniel Caesar', genre: '네오소울', reason: '가사가 담담해서 반복해서 들어도 질리지 않아요.', fav: false },
+                { id: 4, title: 'Ivy', artist: 'Frank Ocean', genre: 'R&B', reason: '나른한 기타 위로 감정이 천천히 번지는 곡이라 밤에 듣기 좋아요.', fav: false },
+                { id: 5, title: 'Good Days', artist: 'SZA', genre: '얼터 R&B', reason: '몽환적인 신스 위에 얹힌 멜로디가 부드럽게 이어져서 한밤에 틀어 두기 좋아요.', fav: false },
+                { id: 6, title: 'Dark Red', artist: 'Steve Lacy', genre: '인디 소울', reason: '한 번 들으면 흥얼거리게 되는 담백한 멜로디가 매력이에요.', fav: false },
+                { id: 7, title: 'Heartbreak Anniversary', artist: 'Giveon', genre: 'R&B', reason: '낮고 깊은 목소리가 중심이라 군더더기 없이 멜로디가 또렷하게 들려요.', fav: false },
+                { id: 8, title: 'Earrings', artist: 'Malcolm Todd', genre: '인디 소울', reason: '인트로 없이 바로 훅으로 시작해서 첫 소절부터 귀를 잡아요.', fav: false }
+            ];
+            var nextId = 9;
+            var state = { genre: '전체', onlyFav: false, keyword: '' };
+
+            // [드롭다운] 선택자: .outer-menu-item(상위 메뉴 칸) 안의 .inner-menu(하위 메뉴)
+            // 화면 변화: 마우스를 올리면 하위 메뉴가 나타나고, 벗어나면 사라짐
+            $('.outer-menu-item').hover(function () {
+                $(this).find('.inner-menu').show();
+            }, function () {
+                $(this).find('.inner-menu').hide();
+            });
+
+            function matches(song) {
+                if (state.genre !== '전체' && song.genre !== state.genre) { return false; }
+                if (state.onlyFav && !song.fav) { return false; }
+                if (state.keyword) {
+                    var text = (song.title + ' ' + song.artist + ' ' + song.reason).toLowerCase();
+                    if (text.indexOf(state.keyword.toLowerCase()) === -1) { return false; }
+                }
+                return true;
+            }
+
+            function makeCard(song) {
+                var card = $('<div class="song-card"></div>').attr('data-id', song.id);
+                card.append($('<span class="song-genre"></span>').text(song.genre));
+                card.append($('<h3 class="song-title"></h3>').text(song.title));
+                card.append($('<p class="song-artist"></p>').text(song.artist));
+                card.append($('<p class="song-reason"></p>').text(song.reason));
+                var btn = $('<button type="button" class="fav-btn"></button>');
+                if (song.fav) {
+                    card.addClass('is-fav');
+                    btn.addClass('on').text('♥ 찜 취소');
+                } else {
+                    btn.text('♡ 찜하기');
+                }
+                card.append(btn);
+                return card;
+            }
+
+            function render() {
+                var list = $('#song-list').empty();
+                var shown = 0;
+                var favCount = 0;
+                var favList = $('#fav-list').empty();
+                $.each(songs, function (i, song) {
+                    if (song.fav) {
+                        favCount++;
+                        favList.append($('<li></li>').text(song.title + ' - ' + song.artist));
+                    }
+                    if (matches(song)) {
+                        list.append(makeCard(song));
+                        shown++;
+                    }
+                });
+                if (shown === 0) {
+                    list.append($('<p class="song-reason"></p>').text('조건에 맞는 곡이 없어요.'));
+                }
+                if (favCount === 0) {
+                    favList.append($('<li></li>').text('아직 찜한 곡이 없어요.'));
+                }
+                $('#status-line').text('현재 ' + shown + '곡을 보고 있어요.');
+                $('#total-count').text(songs.length);
+                $('#fav-count').text(favCount);
+
+                var recent = $('#recent-list').empty();
+                for (var i = songs.length - 1; i >= 0 && i >= songs.length - 3; i--) {
+                    recent.append($('<li></li>').text(songs[i].title));
+                }
+            }
+
+            function syncControls() {
+                $('#genre-select').val(state.genre);
+                $('#only-fav').prop('checked', state.onlyFav);
+                $('#search-input').val(state.keyword);
+            }
+
+            // [찜 - click] 선택자: #song-list 안의 .fav-btn(찜 버튼). 목록이 다시 그려져도 동작하도록 #song-list에 걸어 둠
+            // 화면 변화: 해당 곡의 fav 값이 true/false로 바뀌고, 버튼 글자(찜하기/찜 취소)와 카드 색,
+            //           사이드바의 #fav-count(찜한 곡 숫자)와 #fav-list(찜한 곡 목록)가 바뀜
+            $('#song-list').on('click', '.fav-btn', function () {
+                var id = Number($(this).closest('.song-card').attr('data-id'));
+                $.each(songs, function (i, song) {
+                    if (song.id === id) { song.fav = !song.fav; }
+                });
+                render();
+            });
+
+            // [메뉴 장르 - click] 선택자: .genre-link(장르 메뉴의 링크)
+            // 화면 변화: 클릭한 장르만 목록에 남고, 장르 선택 상자(#genre-select)도 같은 값으로 바뀜
+            $('.genre-link').on('click', function (e) {
+                e.preventDefault();
+                state.genre = $(this).attr('data-genre');
+                syncControls();
+                render();
+            });
+
+            // [메뉴 보기 - click] 선택자: .view-link(보기 메뉴의 링크)
+            // 화면 변화: 전체 곡 보기 / 찜한 곡만 보기 / 필터 초기화(장르·찜·검색어를 모두 처음 상태로)
+            $('.view-link').on('click', function (e) {
+                e.preventDefault();
+                var view = $(this).attr('data-view');
+                if (view === 'reset') {
+                    state = { genre: '전체', onlyFav: false, keyword: '' };
+                } else {
+                    state.onlyFav = (view === 'fav');
+                }
+                syncControls();
+                render();
+            });
+
+            // [장르 분류 - change] 선택자: #genre-select(장르 선택 상자)
+            // 화면 변화: 고른 장르의 곡만 #song-list에 남고, "현재 N곡을 보고 있어요" 문구가 바뀜
+            $('#genre-select').on('change', function () {
+                state.genre = $(this).val();
+                render();
+            });
+
+            // [찜한 곡만 - change] 선택자: #only-fav(체크 상자)
+            // 화면 변화: 체크하면 찜한 곡만, 해제하면 다시 전체 곡이 보임
+            $('#only-fav').on('change', function () {
+                state.onlyFav = $(this).prop('checked');
+                render();
+            });
+
+            // [검색 - input] 선택자: #search-input(검색창)
+            // 화면 변화: 글자를 입력할 때마다 제목·아티스트·추천 이유에 포함된 곡만 남고,
+            //           결과가 없으면 "조건에 맞는 곡이 없어요."가 나옴
+            $('#search-input').on('input', function () {
+                state.keyword = $.trim($(this).val());
+                render();
+            });
+
+            // [검색 지우기 - keydown] 선택자: #search-input
+            // 화면 변화: Esc 키를 누르면 검색어가 지워지고 전체 목록으로 돌아옴
+            $('#search-input').on('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    $(this).val('');
+                    state.keyword = '';
+                    render();
+                }
+            });
+
+            // [검색 버튼 - submit] 선택자: #search-form
+            // 화면 변화: 페이지가 새로고침되지 않고(preventDefault) 입력한 검색어로 목록이 바뀜
+            $('#search-form').on('submit', function (e) {
+                e.preventDefault();
+                state.keyword = $.trim($('#search-input').val());
+                render();
+            });
+
+            // [글자 수 - input] 선택자: #f-reason(추천 이유 입력칸)
+            // 화면 변화: 입력할 때마다 #reason-count의 "N / 80자"가 바뀜 (앞뒤 공백은 빼고 셈, 등록 검사와 같은 기준)
+            $('#f-reason').on('input', function () {
+                $('#reason-count').text($.trim($(this).val()).length + ' / 80자');
+            });
+
+            // [입력칸 강조 - focus, blur] 선택자: #write-form 안의 .field(입력칸 전부)
+            // 화면 변화: 칸을 클릭하면 테두리가 분홍색으로 강조되고, 다른 곳을 누르면 원래대로 돌아옴
+            $('#write-form .field').on('focus', function () {
+                $(this).addClass('field-focus');
+            });
+            $('#write-form .field').on('blur', function () {
+                $(this).removeClass('field-focus');
+            });
+
+            function check(title, artist, genre, reason) {
+                if (title === '' || artist === '' || genre === '' || reason === '') {
+                    return '빈 칸이 있어요. 모든 항목을 입력해 주세요.';
+                }
+                var hasWord = /[가-힣a-zA-Z0-9]/;
+                if (!hasWord.test(title) || !hasWord.test(artist)) {
+                    return '곡 제목과 아티스트에는 글자나 숫자가 들어 있어야 해요.';
+                }
+                if (title.length > 40 || artist.length > 40) {
+                    return '곡 제목과 아티스트는 40자 이하로 적어 주세요.';
+                }
+                if (reason.length < 10) {
+                    return '추천 이유는 10자 이상 적어 주세요.';
+                }
+                if (reason.length > 80) {
+                    return '추천 이유는 80자 이하로 적어 주세요.';
+                }
+                var dup = false;
+                $.each(songs, function (i, song) {
+                    if (song.title.toLowerCase() === title.toLowerCase() &&
+                        song.artist.toLowerCase() === artist.toLowerCase()) { dup = true; }
+                });
+                if (dup) { return '이미 추천된 곡이에요.'; }
+                return '';
+            }
+
+            // [글 등록 - submit] 선택자: #write-form(추천 폼)
+            // 화면 변화: 빈 값·잘못된 입력이면 #form-msg에 빨간 오류 문구와 빨간 테두리(.field-error)를 보여 주고,
+            //           올바르면 songs 배열에 곡을 추가해 새 카드를 만들고(.text()로 글자 그대로 표시) 폼을 비움
+            $('#write-form').on('submit', function (e) {
+                e.preventDefault();
+                var title = $.trim($('#f-title').val());
+                var artist = $.trim($('#f-artist').val());
+                var genre = $('#f-genre').val();
+                var reason = $.trim($('#f-reason').val());
+                var msg = $('#form-msg');
+                $('#write-form .field').removeClass('field-error');
+
+                var error = check(title, artist, genre, reason);
+                if (error !== '') {
+                    msg.removeClass('ok').addClass('error').text(error);
+                    if (title === '') { $('#f-title').addClass('field-error'); }
+                    if (artist === '') { $('#f-artist').addClass('field-error'); }
+                    if (genre === '') { $('#f-genre').addClass('field-error'); }
+                    if (reason === '') { $('#f-reason').addClass('field-error'); }
+                    return;
+                }
+
+                songs.push({ id: nextId++, title: title, artist: artist, genre: genre, reason: reason, fav: false });
+                state = { genre: '전체', onlyFav: false, keyword: '' };
+                syncControls();
+                render();
+                msg.removeClass('error').addClass('ok').text('"' + title + '" 추천이 등록되었어요!');
+                this.reset();
+                $('#reason-count').text('0 / 80자');
+            });
+
+            syncControls();
+            render();
+        });
+    </script>
+</head>
+<body>
+    <div id="page-wrapper">
+        <header id="main-header">
+            <hgroup>
+                <h1 class="master-title">Slow Hours</h1>
+                <h2 class="master-description">나른하고 몽환적인 네오소울 · R&amp;B 추천 보드</h2>
+            </hgroup>
+        </header>
+
+        <nav id="main-navigation">
+            <div class="pull-left">
+                <ul class="outer-menu">
+                    <li class="outer-menu-item">
+                        <span class="menu-title">장르</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#" class="genre-link" data-genre="전체">전체 장르</a></li>
+                            <li class="inner-menu-item"><a href="#" class="genre-link" data-genre="네오소울">네오소울</a></li>
+                            <li class="inner-menu-item"><a href="#" class="genre-link" data-genre="R&amp;B">R&amp;B</a></li>
+                            <li class="inner-menu-item"><a href="#" class="genre-link" data-genre="얼터 R&amp;B">얼터 R&amp;B</a></li>
+                            <li class="inner-menu-item"><a href="#" class="genre-link" data-genre="인디 소울">인디 소울</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">보기</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#" class="view-link" data-view="all">전체 곡 보기</a></li>
+                            <li class="inner-menu-item"><a href="#" class="view-link" data-view="fav">찜한 곡만 보기</a></li>
+                            <li class="inner-menu-item"><a href="#" class="view-link" data-view="reset">필터 초기화</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">추천하기</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#write">곡 추천 글쓰기</a></li>
+                            <li class="inner-menu-item"><a href="index.html">메인 페이지로</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="pull-right">
+                <div class="search-bar">
+                    <form id="search-form">
+                        <input type="text" id="search-input" class="input-search" placeholder="곡 · 아티스트 검색">
+                        <input type="submit" class="input-search-submit" value="검색">
+                    </form>
+                </div>
+            </div>
+        </nav>
+
+        <div id="content">
+            <section id="main-section">
+                <h1 class="part-title">오늘의 추천</h1>
+                <p class="intro">새벽에 혼자 듣기 좋은 나른하고 몽환적인 네오소울과 R&amp;B를 모았어요. 멜로디가 먼저 들리는 곡 위주로 골랐고, 마음에 드는 곡은 찜해 두거나 아래에서 직접 추천해 주세요.</p>
+                <div class="toolbar">
+                    <label for="genre-select">장르</label>
+                    <select id="genre-select">
+                        <option value="전체">전체</option>
+                        <option value="네오소울">네오소울</option>
+                        <option value="R&amp;B">R&amp;B</option>
+                        <option value="얼터 R&amp;B">얼터 R&amp;B</option>
+                        <option value="인디 소울">인디 소울</option>
+                    </select>
+                    <input type="checkbox" id="only-fav"><label for="only-fav">찜한 곡만</label>
+                </div>
+                <p id="status-line"></p>
+                <div id="song-list"></div>
+
+                <h1 class="part-title" id="write">곡 추천하기</h1>
+                <form id="write-form" novalidate>
+                    <label for="f-title">곡 제목</label>
+                    <input type="text" id="f-title" class="field" placeholder="예: Pink + White">
+
+                    <label for="f-artist">아티스트</label>
+                    <input type="text" id="f-artist" class="field" placeholder="예: Frank Ocean">
+
+                    <label for="f-genre">장르</label>
+                    <select id="f-genre" class="field">
+                        <option value="">장르 선택</option>
+                        <option value="네오소울">네오소울</option>
+                        <option value="R&amp;B">R&amp;B</option>
+                        <option value="얼터 R&amp;B">얼터 R&amp;B</option>
+                        <option value="인디 소울">인디 소울</option>
+                    </select>
+
+                    <label for="f-reason">추천 이유</label>
+                    <textarea id="f-reason" class="field" placeholder="10자 이상 80자 이하로 적어 주세요."></textarea>
+                    <p class="char-count" id="reason-count">0 / 80자</p>
+
+                    <p class="msg" id="form-msg"></p>
+                    <input type="submit" class="submit-btn" value="추천 곡 등록">
+                </form>
+            </section>
+
+            <aside id="main-aside">
+                <div class="aside-list">
+                    <h3>현황</h3>
+                    <ul>
+                        <li>전체 곡 <strong id="total-count">0</strong>개</li>
+                        <li>찜한 곡 <strong id="fav-count">0</strong>개</li>
+                    </ul>
+                </div>
+                <div class="aside-list">
+                    <h3>내가 찜한 곡</h3>
+                    <ul id="fav-list"></ul>
+                </div>
+                <div class="aside-list">
+                    <h3>최근 추천</h3>
+                    <ul id="recent-list"></ul>
+                </div>
+            </aside>
+        </div>
+
+        <footer id="main-footer">
+            <a href="index.html">Slow Hours · kark0914 / web26-2-b06</a>
+        </footer>
+    </div>
+</body>
+</html>

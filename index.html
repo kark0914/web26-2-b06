@@ -9,7 +9,7 @@
     <style>
         * {
             margin: 0; padding: 0;
-            font-family: '맑은 고딕', 'Malgun Gothic', Gothic, sans-serif;
+            font-family: 'Pretendard', '맑은 고딕', 'Malgun Gothic', Gothic, sans-serif;
         }
 
         a { text-decoration: none; }
@@ -21,157 +21,197 @@
 
         body {
             width: 960px; margin: 0 auto;
-            background: lightgray;
+            background: #0E0D14;
+            color: #E9E6EF;
         }
 
         #page-wrapper {
-            background: white;
-            margin: 40px 0; padding: 10px 20px;
-            border-radius: 5px;
-            box-shadow: 0 2px 6px rgba(100, 100, 100, 0.3);
+            background: #16151F;
+            margin: 40px 0;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
         }
 
-        #main-header { padding: 40px 50px; background: hotpink; }
+        #main-header {
+            padding: 56px 40px 48px 40px;
+            background: linear-gradient(135deg, #2A1B4D, #5B3A76 55%, #B9788A);
+        }
 
         .master-title {
-            font-size: 30px;
+            font-size: 38px; font-weight: 300;
+            letter-spacing: 4px;
             color: white;
         }
         .master-description {
-            font-size: 15px; font-weight: 500;
-            color: white;
+            font-size: 14px; font-weight: 400;
+            letter-spacing: 1px;
+            color: #E8D9EE;
+            margin-top: 8px;
         }
 
         #main-navigation {
-            background: black;
-            color: white;
-            border-top: 1px solid black;
-            border-bottom: 1px solid black;
-            margin-bottom: 20px;
-            height: 40px;
+            background: #1D1B29;
+            border-bottom: 1px solid #2C2A3B;
+            padding: 0 20px;
+            height: 46px;
         }
 
         .outer-menu-item {
             float: left;
             position: relative;
         }
-        .outer-menu-item:hover {
-            background: crimson;
-            color: white;
-        }
+        .outer-menu-item:hover { background: #2A2740; }
 
         .menu-title {
             display: block;
-            height: 30px; line-height: 30px;
+            height: 46px; line-height: 46px;
             text-align: center;
-            padding: 5px 14px;
+            padding: 0 13px;
+            font-size: 14px;
+            letter-spacing: 0;
+            color: #CFC9DD;
         }
+        .outer-menu-item:hover .menu-title { color: white; }
 
         .inner-menu {
             display: none;
             position: absolute;
-            top: 40px; left: 0;
-            width: 230px;
-            background: #444;
-            box-shadow: 0 2px 6px rgba(5, 5, 5, 0.9);
+            top: 46px; left: 0;
+            width: 240px;
+            background: #221F33;
+            border: 1px solid #35314A;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
             z-index: 1000;
-            text-align: center;
+            text-align: left;
         }
-        .outer-menu-item:hover .inner-menu { display: block; }
         .inner-menu-item > a {
             display: block;
-            padding: 5px 10px;
-            color: white;
+            padding: 10px 18px;
+            font-size: 14px;
+            color: #D8D2E6;
         }
         .inner-menu-item > a:hover {
-            background: crimson;
+            background: #3A3558;
             color: white;
         }
 
         .search-bar {
             height: 26px;
-            padding: 7px;
+            padding: 10px 0;
         }
 
         .input-search {
             display: block;
             float: left;
-            background-color: #FFFFFF;
-            border: 1px solid #CCCCCC;
+            background-color: #121019;
+            border: 1px solid #35314A;
             border-radius: 15px 0 0 15px;
-            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.05);
-            width: 120px; height: 24px;
-            padding: 0 0 0 10px;
+            width: 130px; height: 26px;
+            padding: 0 0 0 12px;
             font-size: 12px;
-            color: #555555;
+            color: #E9E6EF;
         }
         .input-search:focus {
-            border-color: rgba(82, 168, 236, 0.8);
+            background-color: #1A1726;
+            border-color: #C88A8A;
             outline: 0;
-            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.05);
         }
         .input-search-submit {
             display: block;
             float: left;
-            width: 50px; height: 26px;
+            width: 54px; height: 28px;
             border-radius: 0 15px 15px 0;
-            border: 1px solid #CCCCCC;
+            border: 1px solid #C88A8A;
+            background: #C88A8A;
+            color: #1A1220;
+            font-size: 12px;
             margin-left: -1px;
-            vertical-align: top;
+            
         }
+        .input-search-submit:hover { background: #E3A9B5; }
 
-        #content { overflow: hidden; }
+        #content { overflow: hidden; padding: 28px 28px 20px 28px; }
 
         #main-section {
             float: left;
-            width: 710px;
+            width: 630px;
         }
         #main-aside {
             float: right;
-            width: 200px;
-            background: beige;
+            width: 240px;
         }
 
         .part-title {
-            font-size: 24px; font-weight: 500;
-            background: hotpink;
+            font-size: 20px; font-weight: 400;
+            letter-spacing: 1px;
             color: white;
-            padding: 10px;
-            margin-top: 10px;
+            border-left: 3px solid #C88A8A;
+            padding-left: 12px;
+            margin: 28px 0 14px 0;
         }
+        .part-title:first-child { margin-top: 0; }
+        .menu-title.accent { color: #E3A9B5; }
 
         article {
-            padding: 0 10px 20px 10px;
-            border-bottom: 1px solid lightgray;
+            background: #1D1B29;
+            border: 1px solid #2C2A3B;
+            border-radius: 10px;
+            margin-bottom: 14px;
         }
-
-        .article-header { padding: 15px 10px; background: bisque; margin: 10px 0; }
-        .article-title {
-            font-size: 25px; font-weight: 500;
-            padding-bottom: 10px;
+        article:hover { border-color: #5B4A78; }
+        #creative { border-color: #C88A8A; background: #241D2D; }
+        .article-header { padding: 18px 20px 14px 20px; border-bottom: 1px solid #2C2A3B; }
+        .article-title { font-size: 20px; font-weight: 500; color: white; padding-bottom: 6px; }
+        .article-date { font-size: 13px; color: #A39DB5; letter-spacing: 1px; }
+        .article-body { padding: 12px 20px 16px 20px; font-size: 14px; }
+        .article-body li { padding: 4px 0; }
+        .article-body a { color: #C9B6E4; }
+        .article-body a:hover { color: #E3A9B5; text-decoration: underline; }
+        .article-body a:active { color: #C88A8A; }
+        .article-body p { line-height: 1.7; color: #CFC9DD; padding-bottom: 12px; }
+        .article-body a.go-link {
+            display: inline-block;
+            padding: 6px 18px;
+            border: 1px solid #C88A8A;
+            border-radius: 16px;
+            color: #E3A9B5;
         }
-        .article-date { font-size: 13px; color: gray; }
-        .article-body { font-size: 14px; }
-        .article-body li { padding: 3px 0; }
-        .article-body a { color: darkblue; }
-        .article-body a:hover { color: red; text-decoration: underline; }
-        .article-body a:active { color: blue; }
+        .article-body a.go-link:hover { background: #C88A8A; color: #1A1220; text-decoration: none; }
 
-        .aside-list { padding: 10px 10px 20px 10px; }
+        .aside-list {
+            background: #1A1825;
+            border: 1px solid #2C2A3B;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
         .aside-list > h3 {
-            font-size: 15px;
+            font-size: 12px;
             font-weight: 600;
-            color: crimson;
+            letter-spacing: 2px;
+            color: #C88A8A;
+            margin-bottom: 8px;
         }
-        .aside-list li a {
-            margin-left: 8px;
+        .aside-list li {
             font-size: 13px;
-            color: #6C6C6C;
+            line-height: 1.5;
+            padding: 3px 0;
+            color: #A39DB5;
         }
-        .aside-list li a:hover { color: red; }
+        .aside-list li a { color: #A39DB5; }
+        .aside-list li a:hover { color: #E3A9B5; }
 
-        #main-footer { padding: 20px 10px; font-size: 13px; background: skyblue; text-align: center; }
-        #main-footer a { color: black; }
+        #main-footer {
+            padding: 24px 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-align: center;
+            border-top: 1px solid #2C2A3B;
+        }
+        #main-footer a { color: #8F8AA3; }
+        #main-footer a:hover { color: #E3A9B5; }
 
         @media screen and (max-width: 979px) {
             body { width: auto; }
@@ -180,17 +220,30 @@
             .pull-right { float: none; }
             .outer-menu-item { float: none; display: inline-block; position: static; }
             .inner-menu { top: 100%; left: 0; right: 0; width: auto; }
-            #main-section { width: 70%; }
-            #main-aside { width: 28%; }
+            .search-bar { padding: 10px 0; }
+            #main-section { width: 66%; }
+            #main-aside { width: 30%; }
         }
 
         @media screen and (max-width: 767px) {
-            #page-wrapper { margin: 0; padding: 10px; }
-            #main-header { padding: 20px 10px; }
+            #page-wrapper { margin: 0; border-radius: 0; }
+            #main-header { padding: 32px 20px; }
+            .master-title { font-size: 30px; }
+            #content { padding: 20px 16px; }
             #main-section { width: auto; float: none; }
-            #main-aside { width: auto; float: none; }
+            #main-aside { width: auto; float: none; margin-top: 20px; }
         }
     </style>
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.outer-menu-item').hover(function () {
+                $(this).find('.inner-menu').show();
+            }, function () {
+                $(this).find('.inner-menu').hide();
+            });
+        });
+    </script>
 </head>
  
 <body>
@@ -300,6 +353,14 @@
                             <li class="inner-menu-item"><a href="chapter8/12pattern4.html">12pattern4</a></li>
                         </ul>
                     </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title accent">이번 과제</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="js%2BCSS%2BHTML.html">교재 완성 (종합예제 3)</a></li>
+                            <li class="inner-menu-item"><a href="music-board.html">Slow Hours 음악 추천 보드</a></li>
+                            <li class="inner-menu-item"><a href="학습기록.docx">학습기록.docx</a></li>
+                        </ul>
+                    </li>
                 </ul>
             </div>
             <div class="pull-right">
@@ -313,6 +374,20 @@
         </nav>
         <div id="content">
             <section id="main-section">
+                <h1 class="part-title">[이번 과제]</h1>
+                <article id="creative">
+                    <div class="article-header">
+                        <h1 class="article-title">jQuery 이벤트 과제</h1>
+                        <p class="article-date">교재 완성 · 개인 창작 · 학습기록</p>
+                    </div>
+                    <div class="article-body">
+                        <ul>
+                            <li><a href="js%2BCSS%2BHTML.html">교재 완성 HTML - js+CSS+HTML.html (종합예제 3)</a></li>
+                            <li><a href="music-board.html">개인 창작 HTML - Slow Hours 음악 추천 보드 (music-board.html)</a></li>
+                            <li><a href="학습기록.docx">학습기록 - 학습기록.docx</a></li>
+                        </ul>
+                    </div>
+                </article>
                 <h1 class="part-title">[수업 실습]</h1>
                 <article id="chapter2">
                     <div class="article-header">
@@ -447,6 +522,14 @@
                 </article>
             </section>
             <aside id="main-aside">
+                <div class="aside-list">
+                    <h3>바로가기</h3>
+                    <ul>
+                        <li><a href="js%2BCSS%2BHTML.html">교재 완성</a></li>
+                        <li><a href="music-board.html">Slow Hours 추천 보드</a></li>
+                        <li><a href="학습기록.docx">학습기록</a></li>
+                    </ul>
+                </div>
                 <div class="aside-list">
                     <h3>카테고리</h3>
                     <ul>
